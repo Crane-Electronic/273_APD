@@ -1,0 +1,29 @@
+---
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directory: "/"
+    # This disables version update
+    # but still get notifications about vulnerable packages 
+    open-pull-requests-limit: 0
+    schedule:    
+      interval: "monthly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/London"
+    reviewers:    
+      - "mpynadath"
+      - "msloancrane"
+  - package-ecosystem: "dotnet-sdk"
+    directory: "/"
+    # This disables version update
+    # but still get notifications about vulnerable packages 
+    open-pull-requests-limit: 0
+    schedule:    
+      interval: "monthly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/London"
+    reviewers:    
+      - "mpynadath"
+      - "msloancrane"

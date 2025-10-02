@@ -1,0 +1,74 @@
+name: build_test
+run-name: ${{ github.event_name == 'pull_request' && format('build_test {0}', github.head_ref) || github.event_name == 'workflow_dispatch' && format('build_test {0}', github.ref_name) || ''}}
+
+on:
+    workflow_dispatch:
+    pull_request:
+    push:
+      branches:
+        - main
+        - dev
+
+jobs:
+    build_test_debug:
+        defaults:
+            run:
+                shell: powershell
+        runs-on: windows-2025
+        steps:
+          - name: "checkout"
+            uses: actions/checkout@v4
+          - name: Add msbuild to PATH
+            uses: microsoft/setup-msbuild@v2
+          - name: install report generator
+            run: dotnet tool install -g dotnet-reportgenerator-globaltool
+          - name: Restore NuGet packages
+            run: dotnet.exe restore .\APDPCCommsDLL.sln
+          - name: Build app for debug
+            run: MSBuild.exe .\APDPCCommsDLL.sln -t:rebuild /p:Configuration=Debug /p:Platform="Any CPU"
+          - name: test
+            run: |
+                dotnet test .\APDPCCommsDLL.sln --configuration Debug --no-build --logger "console;verbosity=normal" --collect:"Code Coverage;Format=cobertura"
+          - name: Generate coverage report
+            run: |
+                $coverage_filename = Get-ChildItem -Path ".\APDPCCommsDLLUnitTests\TestResults\" -Recurse -Filter *.xml | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+                if(-not ([string]::IsNullOrEmpty($coverage_filename))){
+                    reportgenerator.exe -reports:"$($coverage_filename.FullName)" -targetdir:"coveragereport" -reporttypes:Html -filefilters:"-*NUnit*;-*APDPCCommsDLLUnitTests*"
+                }
+                else{
+                    Write-Error "Coverage file not found";
+                    exit 1;
+                }
+          - name: Get current date
+            id: date
+            run: |
+              $datetime = Get-Date -Format "yyyy-MM-dd_HH-mm-ss";
+              echo "DATE_TIME=$datetime" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append;
+          - name: "Upload coverage report"
+            uses: actions/upload-artifact@v4
+            with:
+              name: "adp-coverage-${{env.DATE_TIME}}"
+              path: coveragereport
+              compression-level: 9
+              overwrite: false
+              if-no-files-found: error
+    build_test_Release:
+        needs: build_test_debug
+        defaults:
+            run:
+                shell: powershell
+        runs-on: windows-2025
+        steps:
+          - name: "checkout"
+            uses: actions/checkout@v4
+          - name: Add msbuild to PATH
+            uses: microsoft/setup-msbuild@v2
+          - name: install report generator
+            run: dotnet tool install -g dotnet-reportgenerator-globaltool
+          - name: Restore NuGet packages
+            run: dotnet.exe restore .\APDPCCommsDLL.sln
+          - name: Build app for release
+            run: MSBuild.exe .\APDPCCommsDLL.sln -t:rebuild /p:Configuration=Release /p:Platform="Any CPU"
+          - name: test
+            run: |
+                dotnet test .\APDPCCommsDLL.sln --configuration Release --no-build --logger "console;verbosity=normal"
