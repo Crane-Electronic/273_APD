@@ -15,6 +15,7 @@ jobs:
             run:
                 shell: powershell
         runs-on: windows-2025
+        name: build_test_debug
         steps:
           - name: "checkout"
             uses: actions/checkout@v4
@@ -58,6 +59,7 @@ jobs:
             run:
                 shell: powershell
         runs-on: windows-2025
+        name: build_test_Release
         steps:
           - name: "checkout"
             uses: actions/checkout@v4
