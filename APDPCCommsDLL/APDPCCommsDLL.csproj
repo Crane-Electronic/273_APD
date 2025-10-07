@@ -17,6 +17,7 @@ https://www.crane-electronics.com/</Description>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <RepositoryUrl>https://github.com/Crane-Electronic/273_APD</RepositoryUrl>
     <PackageProjectUrl>https://github.com/Crane-Electronic/273_APD</PackageProjectUrl>
+    <Authors>Crane Electronics Limited</Authors>
   </PropertyGroup>
   <ItemGroup>
     <None Include="..\LICENSE.txt">
