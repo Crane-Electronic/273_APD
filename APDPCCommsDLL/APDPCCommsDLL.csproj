@@ -4,7 +4,8 @@
     <OutputType>Library</OutputType>
     <LangVersion>13.0</LangVersion>
     <AssemblyTitle>AP PC Comms DLL</AssemblyTitle>
-    <Description>A Library for communicating with an AP device using Crane Advanced Protocol</Description>
+    <Description>A Library for communicating with an AP device using Crane Advanced Protocol
+https://www.crane-electronics.com/</Description>
     <Company>Crane Electronics Limited</Company>
     <Product>APD Comms DLL</Product>
     <Copyright>Crane Electronics Limited Copyright © 2025</Copyright>
@@ -13,7 +14,16 @@
     <Title>Advanced Protocol Devices Library</Title>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <RepositoryUrl>https://github.com/Crane-Electronic/273_APD</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Crane-Electronic/273_APD</PackageProjectUrl>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\LICENSE.txt">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.9" />
