@@ -3,6 +3,12 @@ run-name: ${{ github.event_name == 'pull_request' && format('build_test {0}', gi
 
 on:
     workflow_dispatch:
+      inputs:
+        deploy:
+          description: 'deploy the package'
+          required: false
+          default: false
+          type: boolean
     pull_request:
     push:
       branches:
@@ -74,3 +80,15 @@ jobs:
           - name: test
             run: |
                 dotnet test .\APDPCCommsDLL.sln --configuration Release --no-build --logger "console;verbosity=normal"
+          - name: Publish to NuGet if deploy is true
+            if: github.event_name == 'workflow_dispatch' && github.event.inputs.deploy == 'true'
+            env:
+              NUGET_API_KEY: ${{ secrets.PUBLISH_KEY }}
+            run: |
+              $package = Get-ChildItem -Path .\APDPCCommsDLL\bin\Release -Filter *.nupkg | Select-Object -First 1
+              if ($package) {
+                dotnet nuget push $package.FullName --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json;
+              } else {
+               Write-Error "NuGet package not found";
+                exit 1;
+              }
